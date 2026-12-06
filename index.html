@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Sales & Profit Calculator</title>
+<style>
+:root{--navy:#14243a;--blue:#245b8f;--gold:#e0ad45;--ink:#1d2939;--muted:#667085;--border:#e4eaf1;--green:#14804a;--red:#c2413b}
+*{box-sizing:border-box}body{margin:0;padding:32px 16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 0%,#f8e9c8,transparent 28rem),#f3f6fa}
+.app{width:min(960px,100%);margin:auto}header{text-align:center;margin-bottom:26px}.eyebrow{display:inline-block;padding:6px 11px;border-radius:99px;background:#fff4dc;color:#875d12;font-size:.76rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+h1{margin:14px 0 8px;color:var(--navy);font-size:clamp(1.8rem,5vw,2.7rem)}header p{margin:auto;max-width:620px;color:var(--muted);line-height:1.6}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.card{background:white;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:0 12px 32px #14243a12}
+h2{margin:0 0 18px;color:var(--navy);font-size:1.12rem}.field{margin-bottom:15px}label{display:block;margin-bottom:7px;font-size:.9rem;font-weight:700}
+.wrap{display:flex;align-items:center;border:1px solid #d7e0ea;border-radius:11px;overflow:hidden}.prefix{padding:0 12px;color:var(--muted);background:#f8fafc;border-right:1px solid var(--border);height:46px;display:flex;align-items:center}
+input{width:100%;min-width:0;height:46px;padding:0 12px;border:0;outline:none;color:var(--ink);font:inherit}.wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #245b8f20}
+.hint{margin:6px 0 0;color:var(--muted);font-size:.78rem}button{width:100%;border:0;border-radius:11px;padding:14px 18px;margin-top:5px;color:white;background:var(--navy);font:inherit;font-weight:800;cursor:pointer}
+button:hover{background:var(--blue)}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.results{display:grid;gap:12px}.metric{padding:15px 16px;border:1px solid var(--border);border-radius:14px;background:#fbfcfe}.metric span{display:block;color:var(--muted);font-size:.83rem;margin-bottom:5px}.metric strong{color:var(--navy);font-size:1.55rem}
+.metric.profit{background:#f0fbf5;border-color:#c9eed9}.metric.profit strong{color:var(--green)}.metric.loss{background:#fff5f4;border-color:#f4d0cc}.metric.loss strong{color:var(--red)}
+.note{margin-top:14px;padding:12px 14px;background:#f2f6fb;border-radius:12px;color:#526174;font-size:.83rem;line-height:1.5}.bar-wrap{margin-top:17px}.bar-label{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-bottom:7px}.bar{height:10px;border-radius:99px;background:#e8edf3;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width .25s}
+footer{text-align:center;color:var(--muted);font-size:.78rem;margin:22px 0 0}
+@media(max-width:720px){body{padding:24px 13px}.layout{grid-template-columns:1fr}.card{padding:20px}}
+</style></head>
+<body><main class="app">
+<header><span class="eyebrow">JavaScript mini project</span><h1>Business Sales &amp; Profit Calculator</h1>
+<p>Enter product costs, selling price and quantity sold to estimate revenue, total cost, profit and profit margin.</p></header>
+<section class="layout" aria-label="Business calculator">
+<div class="card"><h2>Enter your business figures</h2>
+<div class="field"><label for="cost">Cost per item</label><div class="wrap"><span class="prefix">₹</span><input id="cost" type="number" min="0" step=".01" value="250"></div></div>
+<div class="field"><label for="price">Selling price per item</label><div class="wrap"><span class="prefix">₹</span><input id="price" type="number" min="0" step=".01" value="400"></div></div>
+<div class="field"><label for="quantity">Quantity sold</label><div class="wrap"><input id="quantity" type="number" min="0" step="1" value="20"></div><p class="hint">Enter the number of items sold.</p></div>
+<button id="calculate" type="button">Calculate business results</button>
+<div class="note" id="message" role="status" aria-live="polite">Change the sample figures and calculate to see your results.</div></div>
+<div class="card"><h2>Your business snapshot</h2><div class="results" aria-live="polite">
+<div class="metric"><span>Total revenue</span><strong id="revenue">₹8,000.00</strong></div>
+<div class="metric"><span>Total cost</span><strong id="totalCost">₹5,000.00</strong></div>
+<div class="metric profit" id="profitCard"><span id="profitLabel">Estimated profit</span><strong id="profit">₹3,000.00</strong></div>
+<div class="metric"><span>Profit margin</span><strong id="margin">37.50%</strong></div></div>
+<div class="bar-wrap"><div class="bar-label"><span>Revenue retained as profit</span><strong id="barText">37.5%</strong></div><div class="bar"><div class="fill" id="barFill"></div></div></div>
+<div class="note">Formula: <b>Profit = (Selling price − Cost price) × Quantity</b>. This estimate excludes tax, shipping, rent and other overheads.</div></div>
+</section><footer>Built with HTML • CSS • JavaScript | A learning project by Neha Nishad</footer></main>
+<script>
+const costInput=document.getElementById("cost"),priceInput=document.getElementById("price"),quantityInput=document.getElementById("quantity");
+const money=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2}).format(n);
+function calculateResults(){
+ const cost=Number(costInput.value),price=Number(priceInput.value),quantity=Number(quantityInput.value),message=document.getElementById("message");
+ if(![cost,price,quantity].every(Number.isFinite)||cost<0||price<0||quantity<0||!Number.isInteger(quantity)){
+  message.textContent="Please enter valid non-negative amounts and a whole-number quantity.";return;
+ }
+ const revenue=price*quantity,totalCost=cost*quantity,profit=revenue-totalCost,margin=revenue>0?(profit/revenue)*100:0;
+ document.getElementById("revenue").textContent=money(revenue);document.getElementById("totalCost").textContent=money(totalCost);
+ document.getElementById("profit").textContent=money(profit);document.getElementById("margin").textContent=margin.toFixed(2)+"%";
+ const card=document.getElementById("profitCard");card.classList.toggle("profit",profit>=0);card.classList.toggle("loss",profit<0);
+ document.getElementById("profitLabel").textContent=profit>=0?"Estimated profit":"Estimated loss";
+ document.getElementById("barFill").style.width=Math.max(0,Math.min(100,margin))+"%";document.getElementById("barText").textContent=margin.toFixed(1)+"%";
+ message.textContent=profit>=0?"Calculation complete. Your selling price is above your cost per item.":"Calculation complete. Your selling price is below your cost per item, so this estimate shows a loss.";
+}
+document.getElementById("calculate").addEventListener("click",calculateResults);
+[costInput,priceInput,quantityInput].forEach(input=>input.addEventListener("keydown",e=>{if(e.key==="Enter")calculateResults()}));
+calculateResults();
+</script></body></html>
